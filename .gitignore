@@ -1,0 +1,25 @@
+# Secrets & local environment
+.env
+.env.*
+!.env.example
+
+# Python virtual env & caches
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Local preview DB & logs
+data/
+*.db
+*.sqlite3
+*.log
+
+# Private course report & defense notes (excluded from public repo)
+docs/*.docx
+docs/课程设计报告_初稿.md
+docs/答辩手动演示操作指南.md
+
+# OS / Editor
+.DS_Store
+Thumbs.db

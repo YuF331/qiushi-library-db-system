@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>求实图书馆 · 高校图书管理系统</title>
+  <link rel="stylesheet" href="/static/css/style.css" />
+  <script src="/static/vendor/echarts.min.js" defer></script>
+</head>
+<body>
+  <!-- Sonner-style 流体堆叠通知容器 -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <!-- 登录视图：Apple ID / macOS 居中雕塑感登录窗 -->
+  <section id="login-view" class="login-wrapper">
+    <div class="login-ambient" aria-hidden="true"></div>
+
+    <div class="login-theme-bar">
+      <div class="seg-control" data-seg-group="theme" role="group" aria-label="外观模式切换">
+        <div class="seg-thumb" aria-hidden="true"></div>
+        <button type="button" class="seg-btn" data-set-theme="light" onclick="setTheme('light')">
+          <svg class="icon-svg icon-svg-xs" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+          <span>浅色</span>
+        </button>
+        <button type="button" class="seg-btn" data-set-theme="dark" onclick="setTheme('dark')">
+          <svg class="icon-svg icon-svg-xs" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          <span>深色</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="login-stage">
+      <div class="login-card">
+        <div class="login-hero-head">
+          <div class="app-squircle" aria-hidden="true">
+            <span>求</span>
+          </div>
+          <h1>求实图书馆</h1>
+          <p class="login-tagline">高校图书管理系统 · TiDB 分布式数据库</p>
+          <div class="db-pill" id="login-db-status">
+            <span class="db-live-dot"></span>
+            <span>正在检测数据库连接...</span>
+          </div>
+        </div>
+
+        <form id="login-form" class="apple-auth-form">
+          <div class="grouped-inputs">
+            <div class="grouped-field">
+              <label for="login-username">账号</label>
+              <input id="login-username" type="text" placeholder="superadmin / librarian / reader01" required autocomplete="username" />
+            </div>
+            <div class="grouped-field">
+              <label for="login-password">密码</label>
+              <input id="login-password" type="password" placeholder="输入登录密码" required autocomplete="current-password" />
+            </div>
+          </div>
+
+          <div id="login-error" class="inline-alert hidden"></div>
+
+          <button type="submit" class="btn btn-primary btn-lg btn-block" id="login-submit-btn">
+            <span>登录</span>
+            <svg class="icon-svg icon-svg-sm" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+          </button>
+
+          <p class="auth-footnote">连续错误 5 次自动锁定 30 分钟</p>
+        </form>
+
+        <div class="demo-accounts">
+          <div class="demo-title">演示账号 · 点击快速填充</div>
+          <div class="demo-grid">
+            <button type="button" class="demo-chip" onclick="fillDemoLogin('superadmin','Admin@2026')">
+              <span class="demo-role">超级管理员</span>
+              <strong>Rain yu</strong>
+              <span class="mono">superadmin</span>
+            </button>
+            <button type="button" class="demo-chip" onclick="fillDemoLogin('librarian','Lib@2026')">
+              <span class="demo-role">普通管理员</span>
+              <strong>小红</strong>
+              <span class="mono">librarian</span>
+            </button>
+            <button type="button" class="demo-chip" onclick="fillDemoLogin('reader01','Reader@2026')">
+              <span class="demo-role">校园读者</span>
+              <strong>小明</strong>
+              <span class="mono">reader01</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 主应用视图：macOS 悬浮磨砂侧栏 + 流体滚动边缘顶栏 -->
+  <div id="app-view" class="app-shell hidden">
+    <aside class="sidebar">
+      <div class="sidebar-inner">
+        <div class="sidebar-header">
+          <div class="app-squircle app-squircle-sm" aria-hidden="true"><span>求</span></div>
+          <div>
+            <div class="logo-title">求实图书馆</div>
+            <div class="logo-sub" id="sidebar-db-tag">TiDB Cloud</div>
+          </div>
+        </div>
+
+        <nav id="sidebar-nav" class="sidebar-nav" aria-label="主导航">
+          <div class="nav-indicator" id="sidebar-nav-indicator" aria-hidden="true"></div>
+        </nav>
+
+        <div class="sidebar-footer">
+          <div class="user-mini">
+            <div class="user-avatar" id="sidebar-avatar">R</div>
+            <div class="user-meta">
+              <div class="user-name" id="sidebar-user-name">--</div>
+              <div class="user-role" id="sidebar-user-role">--</div>
+            </div>
+          </div>
+          <button type="button" class="btn btn-secondary btn-sm btn-block" onclick="logout()">
+            <svg class="icon-svg icon-svg-sm" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+            退出登录
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar" id="app-topbar">
+        <div class="topbar-title-group">
+          <h1 id="page-title">馆藏图书检索</h1>
+          <p id="page-subtitle" class="page-subtitle">实时检索馆藏书目与库存状态</p>
+        </div>
+        <div class="topbar-actions">
+          <div class="seg-control" data-seg-group="theme" role="group" aria-label="外观模式切换">
+            <div class="seg-thumb" aria-hidden="true"></div>
+            <button type="button" class="seg-btn" data-set-theme="light" onclick="setTheme('light')">
+              <svg class="icon-svg icon-svg-xs" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+              <span>浅色</span>
+            </button>
+            <button type="button" class="seg-btn" data-set-theme="dark" onclick="setTheme('dark')">
+              <svg class="icon-svg icon-svg-xs" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+              <span>深色</span>
+            </button>
+          </div>
+          <span class="status-badge" id="topbar-db-badge">
+            <span class="db-live-dot"></span>
+            <span id="topbar-db-text">数据库已就绪</span>
+          </span>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="switchTab('reminders')" id="reminder-bell-btn">
+            <svg class="icon-svg icon-svg-sm" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+            <span>到期提醒</span>
+            <span class="count-pill" id="unread-reminder-count">0</span>
+          </button>
+        </div>
+      </header>
+
+      <div class="content-body">
+        <!-- 1. 统计大屏 -->
+        <section id="tab-dashboard" class="tab-panel hidden">
+          <div class="kpi-panel" id="kpi-grid"></div>
+
+          <div class="toolbar-row">
+            <span class="muted-text">统计口径基于 TiDB 实时聚合查询（多表连接 · GROUP BY · 标量子查询）</span>
+            <div class="btn-group">
+              <button type="button" class="btn btn-secondary btn-sm" onclick="triggerOverdueScan()">
+                <svg class="icon-svg icon-svg-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                执行逾期巡检
+              </button>
+              <button type="button" class="btn btn-primary btn-sm" onclick="loadDashboard(true)">
+                <svg class="icon-svg icon-svg-sm" viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+                刷新统计
+              </button>
+            </div>
+          </div>
+
+          <div class="charts-grid">
+            <div class="card chart-card">
+              <div class="card-header">
+                <h3>各类别馆藏与借阅分布</h3>
+                <span class="card-meta">册数分布</span>
+              </div>
+              <div id="chart-category" class="chart-box"></div>
+            </div>
+            <div class="card chart-card">
+              <div class="card-header">
+                <h3>热门图书借阅排行</h3>
+                <span class="card-meta">Top 10</span>
+              </div>
+              <div id="chart-hot-books" class="chart-box"></div>
+            </div>
+            <div class="card chart-card chart-wide">
+              <div class="card-header">
+                <h3>月度借阅与归还趋势</h3>
+                <span class="card-meta">流通曲线</span>
+              </div>
+              <div id="chart-trend" class="chart-box"></div>
+            </div>
+          </div>
+
+          <div class="two-col-grid">
+            <div class="card">
+              <div class="card-header">
+                <h3>读者借阅量排行榜</h3>
+                <span class="card-meta">按累计借阅</span>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>排名</th><th>借书证号</th><th>姓名</th><th>院系</th><th>累计借阅</th><th>当前在借</th><th>当前逾期</th>
+                    </tr>
+                  </thead>
+                  <tbody id="stats-reader-rank-body"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h3>当前逾期读者名单及明细</h3>
+                <span class="card-meta">需跟进催还</span>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>借书证号</th><th>读者</th><th>联系电话</th><th>图书名称</th><th>应还日期</th><th>逾期天数</th>
+                    </tr>
+                  </thead>
+                  <tbody id="stats-overdue-body"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. 图书管理与检索 -->
+        <section id="tab-books" class="tab-panel hidden">
+          <div class="card filter-card">
+            <form id="book-search-form" class="filter-grid">
+              <input type="text" id="q-book-code" placeholder="书号（如 BK-TP-001）" />
+              <input type="text" id="q-book-title" placeholder="书名（支持模糊查询）" />
+              <input type="text" id="q-book-isbn" placeholder="ISBN" />
+              <input type="text" id="q-book-author" placeholder="作者（支持模糊查询）" />
+              <input type="text" id="q-book-publisher" placeholder="出版社" />
+              <select id="q-book-category"><option value="">全部分类</option></select>
+              <label class="checkbox-inline">
+                <input type="checkbox" id="q-book-avail" /> 仅看可借图书
+              </label>
+              <div class="btn-group">
+                <button type="submit" class="btn btn-primary btn-sm">组合检索</button>
+                <button type="button" class="btn btn-secondary btn-sm" onclick="resetBookSearch()">重置</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="toolbar-row admin-only" id="book-admin-toolbar">
+            <div class="muted-text">库存由入库、借阅与归还事务自动联动维护；存在未归还记录的图书禁止删除。</div>
+            <div class="btn-group">
+              <button type="button" class="btn btn-secondary btn-sm" onclick="openInventoryLogsModal()">查看库存审计流水</button>
+              <button type="button" class="btn btn-primary btn-sm" onclick="openBookModal()">+ 新书入库</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>书号</th><th>书名 / 简介</th><th>ISBN</th><th>作者 / 出版社</th>
+                    <th>分类</th><th>单价</th><th>可借 / 总册</th><th>架位</th><th class="admin-only">操作</th>
+                  </tr>
+                </thead>
+                <tbody id="books-table-body"></tbody>
+              </table>
+            </div>
+            <div class="pagination-bar" id="books-pagination"></div>
+          </div>
+        </section>
+
+        <!-- 3. 借还办理工作台（仅管理员） -->
+        <section id="tab-workbench" class="tab-panel hidden">
+          <div class="workbench-grid">
+            <div class="card">
+              <div class="card-header">
+                <h3>核验读者借书证</h3>
+                <span class="card-meta">第一步</span>
+              </div>
+              <form id="reader-lookup-form" class="inline-form">
+                <input type="text" id="wb-card-no" placeholder="输入借书证号，如 R2024001 / R2024003" required />
+                <button type="submit" class="btn btn-primary">查询资格</button>
+              </form>
+              <div class="quick-cards">
+                <span class="muted-text">快速体验</span>
+                <button type="button" class="tag-btn" onclick="quickLookup('R2024001')">R2024001 · 小明（正常）</button>
+                <button type="button" class="tag-btn" onclick="quickLookup('R2024003')">R2024003 · 小军（有逾期）</button>
+                <button type="button" class="tag-btn" onclick="quickLookup('R2024007')">R2024007 · 小张（已借 5 本）</button>
+              </div>
+              <div id="wb-reader-panel" class="reader-info-box hidden"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h3>办理借阅与归还</h3>
+                <span class="card-meta">第二步 · 原子事务</span>
+              </div>
+              <div class="seg-control workbench-seg" data-seg-group="workbench" role="tablist">
+                <div class="seg-thumb" aria-hidden="true"></div>
+                <button type="button" class="seg-btn active" id="subtab-btn-borrow" onclick="switchWorkbenchMode('borrow')">办理借阅</button>
+                <button type="button" class="seg-btn" id="subtab-btn-return" onclick="switchWorkbenchMode('return')">办理归还</button>
+              </div>
+
+              <div id="wb-mode-borrow">
+                <form id="borrow-submit-form" class="stack-form">
+                  <div class="form-group">
+                    <label>选择目标图书（仅列出库存 &gt; 0 的可借图书）</label>
+                    <select id="wb-book-select" required></select>
+                  </div>
+                  <div class="form-group">
+                    <label>借阅备注（可选）</label>
+                    <input type="text" id="wb-borrow-remark" placeholder="如：课程参考用书" />
+                  </div>
+                  <div class="rule-box">
+                    <svg class="icon-svg icon-svg-sm" style="margin-top:2px;color:var(--accent);" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+                    <span>每位读者最多借阅 <strong>8</strong> 本，最长借期 <strong>60</strong> 天；存在逾期未还或库存不足时自动拦截并回滚事务。</span>
+                  </div>
+                  <button type="submit" class="btn btn-primary btn-lg" id="wb-borrow-btn" disabled>确认办理借阅</button>
+                </form>
+              </div>
+
+              <div id="wb-mode-return" class="hidden">
+                <div id="wb-return-empty" class="empty-hint">请先在左侧输入读者借书证号查询待归还图书。</div>
+                <div id="wb-return-list" class="return-list"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4. 借阅记录查询 -->
+        <section id="tab-borrows" class="tab-panel hidden">
+          <div class="card filter-card">
+            <form id="borrow-search-form" class="filter-grid">
+              <input type="text" id="q-br-card" class="admin-only" placeholder="读者借书证号" />
+              <input type="text" id="q-br-reader" class="admin-only" placeholder="读者姓名" />
+              <input type="text" id="q-br-code" placeholder="图书书号" />
+              <input type="text" id="q-br-title" placeholder="图书名称" />
+              <select id="q-br-status">
+                <option value="">全部状态</option>
+                <option value="UNRETURNED">未归还</option>
+                <option value="OVERDUE">已逾期</option>
+                <option value="RETURNED">已归还</option>
+              </select>
+              <input type="date" id="q-br-from" title="借阅起始日期" />
+              <input type="date" id="q-br-to" title="借阅截止日期" />
+              <div class="btn-group">
+                <button type="submit" class="btn btn-primary btn-sm">筛选记录</button>
+                <button type="button" class="btn btn-secondary btn-sm" onclick="resetBorrowSearch()">重置</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>记录号</th><th>借书证号 / 读者</th><th>书号 / 书名</th>
+                    <th>借阅日期</th><th>应还日期</th><th>实际归还</th><th>状态</th><th>逾期天数</th><th>经办人</th>
+                  </tr>
+                </thead>
+                <tbody id="borrows-table-body"></tbody>
+              </table>
+            </div>
+            <div class="pagination-bar" id="borrows-pagination"></div>
+          </div>
+        </section>
+
+        <!-- 5. 用户与读者管理 -->
+        <section id="tab-users" class="tab-panel hidden">
+          <div class="card filter-card">
+            <form id="user-search-form" class="filter-grid">
+              <input type="text" id="q-user-kw" placeholder="搜索账号 / 姓名 / 借书证号 / 手机号" />
+              <select id="q-user-role" class="super-only">
+                <option value="">全部角色</option>
+                <option value="SUPER_ADMIN">超级管理员</option>
+                <option value="ADMIN">普通管理员</option>
+                <option value="READER">读者</option>
+              </select>
+              <div class="btn-group">
+                <button type="submit" class="btn btn-secondary btn-sm">搜索</button>
+                <button type="button" class="btn btn-primary btn-sm" onclick="openUserModal()">+ 新增用户/读者</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>账号</th><th>姓名</th><th>角色</th><th>借书证号</th><th>院系 / 部门</th>
+                    <th>联系方式</th><th>在借 / 上限</th><th>状态 / 锁定</th><th>操作</th>
+                  </tr>
+                </thead>
+                <tbody id="users-table-body"></tbody>
+              </table>
+            </div>
+            <div class="pagination-bar" id="users-pagination"></div>
+          </div>
+        </section>
+
+        <!-- 6. 到期与逾期提醒 -->
+        <section id="tab-reminders" class="tab-panel hidden">
+          <div class="toolbar-row">
+            <span class="muted-text">由后端 APScheduler 定时巡检自动生成（替代 TiDB 暂不支持的 CREATE EVENT）</span>
+            <button type="button" class="btn btn-primary btn-sm admin-only" onclick="triggerOverdueScan()">立即巡检刷新</button>
+          </div>
+          <div class="card panel-list-card">
+            <div id="reminders-list" class="reminder-list"></div>
+          </div>
+        </section>
+
+        <!-- 7. 个人中心与安全 -->
+        <section id="tab-profile" class="tab-panel hidden">
+          <div class="two-col-grid">
+            <div class="card">
+              <div class="card-header"><h3>个人基本信息与联系方式</h3></div>
+              <form id="profile-form" class="stack-form">
+                <div class="form-row">
+                  <div class="form-group">
+                    <label>登录账号</label>
+                    <input type="text" id="pf-username" disabled />
+                  </div>
+                  <div class="form-group">
+                    <label>借书证号</label>
+                    <input type="text" id="pf-card-no" disabled />
+                  </div>
+                </div>
+                <div class="form-row">
+                  <div class="form-group">
+                    <label>真实姓名</label>
+                    <input type="text" id="pf-real-name" required />
+                  </div>
+                  <div class="form-group">
+                    <label>性别</label>
+                    <select id="pf-gender">
+                      <option value="男">男</option>
+                      <option value="女">女</option>
+                      <option value="保密">保密</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="form-row">
+                  <div class="form-group">
+                    <label>联系电话</label>
+                    <input type="text" id="pf-phone" />
+                  </div>
+                  <div class="form-group">
+                    <label>电子邮箱</label>
+                    <input type="email" id="pf-email" />
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label>院系 / 部门</label>
+                  <input type="text" id="pf-dept" />
+                </div>
+                <button type="submit" class="btn btn-primary">保存个人信息</button>
+              </form>
+            </div>
+
+            <div class="card">
+              <div class="card-header"><h3>修改登录密码</h3><span class="card-meta">须验证原密码</span></div>
+              <form id="password-form" class="stack-form">
+                <div class="form-group">
+                  <label>当前原密码</label>
+                  <input type="password" id="pw-old" required placeholder="输入当前正在使用的密码" />
+                </div>
+                <div class="form-group">
+                  <label>新密码（不少于 6 位）</label>
+                  <input type="password" id="pw-new" required minlength="6" placeholder="建议包含字母与数字" />
+                </div>
+                <div class="form-group">
+                  <label>确认新密码</label>
+                  <input type="password" id="pw-confirm" required minlength="6" placeholder="再次输入新密码" />
+                </div>
+                <button type="submit" class="btn btn-primary">验证并修改密码</button>
+              </form>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- 通用流体模态框（支持顶部手柄 1:1 拖拽关闭 + 惯性投射 + 橡皮筋阻尼 + 背景退让缩放） -->
+  <div id="modal-backdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-dialog" id="modal-dialog">
+      <div class="modal-grab-area" id="modal-grab-area" title="向下拖动可关闭">
+        <span class="modal-grabber" aria-hidden="true"></span>
+      </div>
+      <div class="modal-header">
+        <h3 id="modal-title">标题</h3>
+        <button type="button" class="icon-close" onclick="closeModal()" aria-label="关闭">&times;</button>
+      </div>
+      <div id="modal-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <script src="/static/js/app.js" defer></script>
+</body>
+</html>
