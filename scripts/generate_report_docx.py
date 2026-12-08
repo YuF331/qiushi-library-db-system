@@ -336,7 +336,7 @@ def build_report() -> Path:
     add_figure_cn(
         doc,
         "04_web_echarts_dashboard.png",
-        "图 5-5  求实图书馆 Web 系统数据统计大屏（实时直连 TiDB · library_db，6 项 KPI 与 ECharts 可视化图表）",
+        "图 5-5  求实图书馆 Web 系统数据统计大屏（实时直连 TiDB · library_db，6 项 KPI 与 ECharts 柱状/交互圆环/趋势图）",
     )
     add_figure_cn(
         doc,

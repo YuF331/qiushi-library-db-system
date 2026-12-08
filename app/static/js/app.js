@@ -48,9 +48,10 @@ const KPI_ICONS = {
 const CHART_THEMES = {
   light: {
     text: "#6e6e73",
+    titleText: "#1d1d1f",
     axis: "rgba(0, 0, 0, 0.10)",
     split: "rgba(0, 0, 0, 0.055)",
-    tooltipBg: "rgba(255, 255, 255, 0.94)",
+    tooltipBg: "rgba(255, 255, 255, 0.96)",
     tooltipBorder: "rgba(0, 0, 0, 0.08)",
     tooltipText: "#1d1d1f",
     barPrimary: "#0071e3",
@@ -60,12 +61,28 @@ const CHART_THEMES = {
     line1: "#0071e3",
     line1Area: "rgba(0, 113, 227, 0.10)",
     line2: "#1c7d36",
+    donutBorder: "#ffffff",
+    donutLabel: "#3a3a3c",
+    donutHoverShadow: "rgba(15, 23, 42, 0.18)",
+    donutColors: [
+      "#2563eb",
+      "#16a34a",
+      "#d97706",
+      "#7c3aed",
+      "#0891b2",
+      "#e11d48",
+      "#4f46e5",
+      "#0d9488",
+      "#ea580c",
+      "#0284c7",
+    ],
   },
   dark: {
     text: "#98989d",
+    titleText: "#f5f5f7",
     axis: "rgba(255, 255, 255, 0.12)",
     split: "rgba(255, 255, 255, 0.065)",
-    tooltipBg: "rgba(28, 28, 30, 0.94)",
+    tooltipBg: "rgba(28, 28, 30, 0.96)",
     tooltipBorder: "rgba(255, 255, 255, 0.14)",
     tooltipText: "#f5f5f7",
     barPrimary: "#0a84ff",
@@ -75,6 +92,21 @@ const CHART_THEMES = {
     line1: "#0a84ff",
     line1Area: "rgba(10, 132, 255, 0.16)",
     line2: "#32d74b",
+    donutBorder: "#1c1c1e",
+    donutLabel: "#d1d1d6",
+    donutHoverShadow: "rgba(0, 0, 0, 0.52)",
+    donutColors: [
+      "#0a84ff",
+      "#30d158",
+      "#ff9f0a",
+      "#bf5af2",
+      "#5ac8fa",
+      "#ff375f",
+      "#5e5ce6",
+      "#40c8e0",
+      "#ff6961",
+      "#64d2ff",
+    ],
   },
 };
 
@@ -721,46 +753,267 @@ function renderCategoryChart(rows) {
   });
 }
 
+function shortenBookTitle(title, maxLen = 8) {
+  const clean = String(title || "").replace(/（.*?）|\(.*?\)/g, "").trim() || String(title || "");
+  return clean.length > maxLen ? `${clean.slice(0, maxLen)}…` : clean;
+}
+
 function renderHotBooksChart(rows) {
   const chart = getOrInitChart("chart-hot-books");
   if (!chart) return;
   const t = chartPalette();
-  const sorted = [...rows].reverse();
-  chart.setOption({
-    tooltip: {
-      trigger: "axis",
-      backgroundColor: t.tooltipBg,
-      borderColor: t.tooltipBorder,
-      textStyle: { color: t.tooltipText },
+  const summaryEl = document.getElementById("hot-books-summary");
+
+  if (!rows || !rows.length) {
+    if (summaryEl) summaryEl.textContent = "暂无图书借阅排行数据";
+    chart.clear();
+    return;
+  }
+
+  const totalBorrows = rows.reduce((acc, r) => acc + Number(r.borrow_times || 0), 0) || 1;
+  const topBook = rows[0];
+  const topPct = Math.round((Number(topBook.borrow_times || 0) / totalBorrows) * 100);
+  if (summaryEl) {
+    summaryEl.textContent = `《${shortenBookTitle(topBook.title, 12)}》最热门，${topBook.borrow_times} 次，占 Top ${rows.length} 的 ${topPct}%`;
+  }
+
+  const seriesData = rows.map((r, idx) => {
+    const shortTitle = shortenBookTitle(r.title, 8);
+    const val = Number(r.borrow_times || 0);
+    const pct = ((val / totalBorrows) * 100).toFixed(1);
+    return {
+      name: shortTitle,
+      value: val,
+      rank: idx + 1,
+      pct,
+      raw: r,
+      itemStyle: {
+        color: t.donutColors[idx % t.donutColors.length],
+      },
+    };
+  });
+
+  const makeCenterTitle = (mainText, subText, accentColor = t.titleText) => ({
+    text: mainText,
+    subtext: subText,
+    left: "center",
+    top: "38%",
+    itemGap: 4,
+    textStyle: {
+      fontSize: 19,
+      fontWeight: 700,
+      color: accentColor,
+      fontFamily: "var(--font-sans, -apple-system, BlinkMacSystemFont, sans-serif)",
     },
-    grid: { left: 145, right: 24, top: 14, bottom: 26 },
-    xAxis: {
-      type: "value",
-      minInterval: 1,
-      axisLabel: { color: t.text },
-      splitLine: { lineStyle: { color: t.split } },
+    subtextStyle: {
+      fontSize: 11,
+      fontWeight: 500,
+      color: t.text,
+      lineHeight: 15,
     },
-    yAxis: {
-      type: "category",
-      data: sorted.map((r) => (r.title.length > 11 ? r.title.slice(0, 11) + "…" : r.title)),
-      axisLine: { lineStyle: { color: t.axis } },
-      axisLabel: { fontSize: 11, color: t.text },
-    },
-    series: [
-      {
-        name: "累计借阅次数",
-        type: "bar",
-        barMaxWidth: 18,
-        data: sorted.map((r) => r.borrow_times),
-        itemStyle: {
-          borderRadius: [0, 6, 6, 0],
-          color: new echarts.graphic.LinearGradient(0, 0, 1, 0, [
-            { offset: 0, color: t.barHotStart },
-            { offset: 1, color: t.barHotEnd },
-          ]),
+  });
+
+  chart.setOption(
+    {
+      color: t.donutColors,
+      animation: true,
+      animationDuration: 520,
+      animationEasing: "cubicOut",
+      animationDurationUpdate: 280,
+      animationEasingUpdate: "cubicOut",
+      title: makeCenterTitle(`${totalBorrows} 次`, `Top ${rows.length} 累计借阅`),
+      tooltip: {
+        trigger: "item",
+        appendToBody: true,
+        confine: false,
+        position: (point, _params, _dom, _rect, size) => {
+          const [px, py] = point;
+          const [boxW, boxH] = size.contentSize;
+          const [viewW, viewH] = size.viewSize;
+          const rect = chart.getDom().getBoundingClientRect();
+          const cx = viewW * 0.5;
+          const outerR = (Math.min(viewW, viewH) * 0.63) / 2;
+          const gap = 16;
+          // 锚定在圆环外侧（优先鼠标同侧；若右侧贴近视口边缘，直接停靠在圆环整圆左侧），永不遮挡圆环与中央读数
+          const rightX = cx + outerR + gap;
+          const leftX = cx - outerR - gap - boxW;
+          const canPlaceRight = rect.left + rightX + boxW <= window.innerWidth - 12;
+          const canPlaceLeft = rect.left + leftX >= 12;
+          let x;
+          if (px >= cx && canPlaceRight) {
+            x = rightX;
+          } else if (canPlaceLeft) {
+            x = leftX;
+          } else if (canPlaceRight) {
+            x = rightX;
+          } else {
+            x = Math.max(12 - rect.left, Math.min(px - boxW / 2, window.innerWidth - 12 - rect.left - boxW));
+          }
+          let y = py - boxH / 2;
+          if (rect.top + y < 12) y = 12 - rect.top;
+          if (rect.top + y + boxH > window.innerHeight - 12) {
+            y = window.innerHeight - 12 - rect.top - boxH;
+          }
+          return [x, Math.min(y, viewH - 12)];
+        },
+        backgroundColor: t.tooltipBg,
+        borderColor: t.tooltipBorder,
+        borderWidth: 1,
+        textStyle: { color: t.tooltipText, fontSize: 12.5 },
+        extraCssText:
+          "z-index: 9999; border-radius: 12px; backdrop-filter: saturate(180%) blur(16px); -webkit-backdrop-filter: saturate(180%) blur(16px); box-shadow: 0 12px 32px rgba(0,0,0,0.16); padding: 10px 14px;",
+        formatter: (params) => {
+          const d = params.data;
+          if (!d || !d.raw) return "";
+          const b = d.raw;
+          const dot = `<span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${params.color};margin-right:6px;vertical-align:middle;"></span>`;
+          return `
+            <div style="min-width:196px;line-height:1.55;">
+              <div style="font-weight:600;margin-bottom:6px;color:${t.titleText};">
+                ${dot}Top #${d.rank} · ${escapeHtml(b.title)}
+              </div>
+              <div style="display:flex;justify-content:space-between;gap:14px;">
+                <span style="color:${t.text};">累计借阅</span>
+                <strong style="font-variant-numeric:tabular-nums;">${d.value} 次（${d.pct}%）</strong>
+              </div>
+              <div style="display:flex;justify-content:space-between;gap:14px;">
+                <span style="color:${t.text};">作者</span>
+                <span>${escapeHtml(b.author || "-")}</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;gap:14px;">
+                <span style="color:${t.text};">图书分类</span>
+                <span>${escapeHtml(b.category_name || "-")}</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;gap:14px;">
+                <span style="color:${t.text};">可借 / 馆藏</span>
+                <span style="font-variant-numeric:tabular-nums;">${b.available_stock} / ${b.total_stock} 册</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;gap:14px;">
+                <span style="color:${t.text};">馆藏书号</span>
+                <span style="font-family:ui-monospace,Consolas,monospace;font-size:11.5px;">${escapeHtml(b.book_code || "-")}</span>
+              </div>
+            </div>
+          `;
         },
       },
-    ],
+      legend: {
+        type: "scroll",
+        bottom: 2,
+        left: 8,
+        right: 8,
+        icon: "circle",
+        itemWidth: 8,
+        itemHeight: 8,
+        itemGap: 10,
+        pageButtonGap: 10,
+        pageIconSize: 10,
+        pageIconColor: t.titleText,
+        pageIconInactiveColor: t.axis,
+        pageTextStyle: { color: t.text, fontSize: 11 },
+        textStyle: { color: t.text, fontSize: 11.5 },
+        formatter: (name) => (name.length > 6 ? `${name.slice(0, 6)}…` : name),
+        data: seriesData.map((d) => d.name),
+      },
+      series: [
+        {
+          name: "热门图书借阅排行",
+          type: "pie",
+          radius: ["40%", "63%"],
+          center: ["50%", "45%"],
+          startAngle: 90,
+          avoidLabelOverlap: true,
+          stillShowZeroSum: false,
+          itemStyle: {
+            borderColor: t.donutBorder,
+            borderWidth: 2.5,
+            borderRadius: 4,
+          },
+          label: {
+            show: true,
+            alignTo: "none",
+            distanceToLabelLine: 4,
+            formatter: (p) => `{name|${p.name}}\n{val|${p.value} 次}`,
+            rich: {
+              name: {
+                color: t.donutLabel,
+                fontSize: 11.5,
+                fontWeight: 500,
+                lineHeight: 16,
+              },
+              val: {
+                color: t.text,
+                fontSize: 11,
+                fontWeight: 500,
+                lineHeight: 15,
+              },
+            },
+          },
+          labelLine: {
+            show: true,
+            length: 8,
+            length2: 10,
+            smooth: 0.14,
+            lineStyle: { width: 1.25 },
+          },
+          labelLayout: {
+            hideOverlap: true,
+          },
+          emphasis: {
+            scale: true,
+            scaleSize: 9,
+            focus: "self",
+            itemStyle: {
+              shadowBlur: 18,
+              shadowOffsetX: 0,
+              shadowOffsetY: 6,
+              shadowColor: t.donutHoverShadow,
+            },
+            label: {
+              show: true,
+              rich: {
+                name: {
+                  color: t.titleText,
+                  fontSize: 12,
+                  fontWeight: 700,
+                  lineHeight: 16,
+                },
+                val: {
+                  color: t.titleText,
+                  fontSize: 11.5,
+                  fontWeight: 600,
+                  lineHeight: 15,
+                },
+              },
+            },
+            labelLine: {
+              lineStyle: { width: 2 },
+            },
+          },
+          blur: {
+            itemStyle: { opacity: 0.36 },
+            label: { opacity: 0.35 },
+            labelLine: { opacity: 0.25 },
+          },
+          data: seriesData,
+        },
+      ],
+    },
+    true
+  );
+
+  chart.off("mouseover");
+  chart.off("globalout");
+  chart.on("mouseover", (params) => {
+    if (params.componentType !== "series" || !params.data) return;
+    const d = params.data;
+    chart.setOption({
+      title: makeCenterTitle(`${d.value} 次`, `#${d.rank} · 占 ${d.pct}%`, params.color || t.titleText),
+    });
+  });
+  chart.on("globalout", () => {
+    chart.setOption({
+      title: makeCenterTitle(`${totalBorrows} 次`, `Top ${rows.length} 累计借阅`),
+    });
   });
 }
 

@@ -703,6 +703,82 @@ body.modal-open .app-shell {
 .user-name { font-size: 13px; font-weight: 600; color: var(--text); line-height: 1.25; }
 .user-role { font-size: 11px; color: var(--text-3); }
 
+/* Light Mode Sidebar Palette (Deep Navy Slate + Royal Blue Active Pill, Dark Mode untouched) */
+:root:not([data-theme="dark"]) .sidebar-inner {
+  background: linear-gradient(180deg, #16233b 0%, #111c30 100%);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.08), 0 12px 30px rgba(15, 23, 42, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+:root:not([data-theme="dark"]) .sidebar-header {
+  border-bottom-color: rgba(255, 255, 255, 0.08);
+}
+:root:not([data-theme="dark"]) .sidebar-header .app-squircle-sm {
+  background: linear-gradient(145deg, #2b72ff 0%, #1d57e3 100%);
+  color: #ffffff;
+  box-shadow: 0 6px 16px rgba(37, 99, 235, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+:root:not([data-theme="dark"]) .sidebar .logo-title {
+  color: #ffffff;
+}
+:root:not([data-theme="dark"]) .sidebar .logo-sub {
+  color: rgba(176, 196, 226, 0.68);
+}
+:root:not([data-theme="dark"]) .sidebar .sidebar-nav {
+  scrollbar-color: rgba(255, 255, 255, 0.16) transparent;
+}
+:root:not([data-theme="dark"]) .sidebar .nav-section-label {
+  color: rgba(148, 173, 210, 0.56);
+}
+:root:not([data-theme="dark"]) .sidebar .nav-indicator {
+  background: linear-gradient(135deg, #2563eb 0%, #1d64f2 100%);
+  box-shadow: 0 4px 14px rgba(37, 99, 235, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.20);
+}
+:root:not([data-theme="dark"]) .sidebar .nav-item {
+  color: rgba(218, 229, 245, 0.80);
+}
+:root:not([data-theme="dark"]) .sidebar .nav-item .icon-svg {
+  color: rgba(155, 178, 212, 0.78);
+}
+@media (hover: hover) and (pointer: fine) {
+  :root:not([data-theme="dark"]) .sidebar .nav-item:not(.active):hover {
+    background: rgba(255, 255, 255, 0.07);
+    color: #ffffff;
+  }
+  :root:not([data-theme="dark"]) .sidebar .nav-item:not(.active):hover .icon-svg {
+    color: #dbeafe;
+  }
+}
+:root:not([data-theme="dark"]) .sidebar .nav-item.active,
+:root:not([data-theme="dark"]) .sidebar .nav-item.active .icon-svg {
+  color: #ffffff;
+}
+:root:not([data-theme="dark"]) .sidebar-footer {
+  border-top-color: rgba(255, 255, 255, 0.08);
+}
+:root:not([data-theme="dark"]) .sidebar .user-avatar {
+  background: rgba(59, 130, 246, 0.24);
+  color: #93c5fd;
+  box-shadow: inset 0 0 0 1px rgba(147, 197, 253, 0.28);
+}
+:root:not([data-theme="dark"]) .sidebar .user-name {
+  color: #f8fafc;
+}
+:root:not([data-theme="dark"]) .sidebar .user-role {
+  color: rgba(168, 188, 218, 0.72);
+}
+:root:not([data-theme="dark"]) .sidebar-footer .btn-secondary {
+  background: rgba(255, 255, 255, 0.07);
+  color: #dbe7f8;
+  box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.12);
+}
+@media (hover: hover) and (pointer: fine) {
+  :root:not([data-theme="dark"]) .sidebar-footer .btn-secondary:hover {
+    background: rgba(255, 255, 255, 0.13);
+    color: #ffffff;
+  }
+}
+
 /* -------------------- Sticky Topbar with Apple Scroll Edge Effect -------------------- */
 .main-content {
   display: flex;
@@ -820,9 +896,15 @@ body.modal-open .app-shell {
 .card-header {
   display: flex;
   justify-content: space-between;
-  align-items: baseline;
+  align-items: flex-start;
   margin-bottom: 14px;
   gap: 10px;
+}
+.card-title-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
 }
 .card-header h3 {
   font-size: 15.5px;
@@ -830,10 +912,21 @@ body.modal-open .app-shell {
   letter-spacing: -0.018em;
   color: var(--text);
 }
+.card-subtitle {
+  font-size: 12.5px;
+  color: var(--text-2);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.35;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 .card-meta {
   font-size: 12px;
   color: var(--text-3);
   font-weight: 500;
+  flex-shrink: 0;
+  padding-top: 2px;
 }
 
 /* Unified KPI Panel */
@@ -906,8 +999,13 @@ body.modal-open .app-shell {
   gap: 16px;
   margin-bottom: 2px;
 }
+.chart-card {
+  display: flex;
+  flex-direction: column;
+}
 .chart-wide { grid-column: 1 / -1; }
-.chart-box { width: 100%; height: 295px; }
+.chart-box { width: 100%; height: 315px; min-height: 315px; flex: 1 0 315px; }
+.chart-box-donut { min-height: 315px; }
 
 .two-col-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 .workbench-grid { display: grid; grid-template-columns: 1fr 1.15fr; gap: 16px; align-items: start; }
